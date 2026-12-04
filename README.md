@@ -34,3 +34,12 @@ Place metrics.csv, trend.csv, review_queue.csv, signal_summary.csv and the optio
 ## Interpretation and limitations
 
 Predictions estimate future statistical flags, not confirmed adverse reactions or drug-event causation. Spontaneous reporting data have reporting bias, confounding, incomplete records and no exposure denominators. Year-level deduplication is not global patient deduplication. The manifest records acquisition success, not verified analytical completeness. This prototype is for research and human review, not clinical decision-making. Historical coverage correction and independent external validation remain pending.
+
+## Project artifacts
+
+- [Historical coverage report](historical_coverage_report.csv)
+- [Project summary](project_summary.json)
+- [Artifact guide and expected directory layout](docs/ARTIFACT_GUIDE.md)
+- [Streamlit deployment](https://drug-safety-dashboard-hwnfpjib2eqv3v4rq32sa5.streamlit.app/)
+
+The additional datasets, original graphs, model exports, and notebooks are separate artifacts. The dashboard link is user-provided; live functionality is not yet independently verified.

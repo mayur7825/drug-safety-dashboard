@@ -1,0 +1,54 @@
+{
+    "project_title": "AI-Based Drug Safety Signal Detection",
+    "platform": "Kaggle",
+    "frontend": "Streamlit",
+    "dataset": "FDA FAERS/AEMS",
+    "first_year": 2012,
+    "last_year": 2026,
+    "latest_complete_year": 2025,
+    "successful_quarters": 91,
+    "eligible_report_year_records": 19676561,
+    "drug_reaction_year_pairs": 5494801,
+    "statistical_flags": 3776323,
+    "review_candidates": 100000,
+    "algorithms": [
+        "Random Forest",
+        "XGBoost"
+    ],
+    "model_results": [
+        {
+            "model": "Random Forest",
+            "accuracy": 0.76194,
+            "roc_auc": 0.8457646058,
+            "pr_auc": 0.8464194188,
+            "f1": 0.7455645334,
+            "precision": 0.7879232837,
+            "recall": 0.7075278415,
+            "precision_at_50": 1.0,
+            "train_rows": 120000,
+            "test_rows": 100000,
+            "test_origin": 2024,
+            "training_device": "CPU",
+            "prediction_device": "CPU",
+            "training_seconds": 13.43
+        },
+        {
+            "model": "XGBoost",
+            "accuracy": 0.76224,
+            "roc_auc": 0.846499947,
+            "pr_auc": 0.847441103,
+            "f1": 0.7517696436,
+            "precision": 0.7745079058,
+            "recall": 0.7303284176,
+            "precision_at_50": 1.0,
+            "train_rows": 120000,
+            "test_rows": 100000,
+            "test_origin": 2024,
+            "training_device": "GPU",
+            "prediction_device": "CPU",
+            "training_seconds": 1.11
+        }
+    ],
+    "export_date": "2026-12-01T21:01:23.997374",
+    "limitations": "Predictions estimate future statistical reporting flags, not confirmed adverse reactions or drug-event causation."
+}
