@@ -1,0 +1,15 @@
+model,feature,native_importance,mean_abs_shap,shap_unit,sample_rows
+Random Forest,a,0.3121915903,0.1276746732,probability,1000
+Random Forest,b,0.04796759736,0.0113531528,probability,1000
+Random Forest,c,0.0434114398,0.01010034259,probability,1000
+Random Forest,d,0.07741662256,0.01888332948,probability,1000
+Random Forest,ror,0.1521642593,0.04456727745,probability,1000
+Random Forest,prr,0.1342701455,0.03812558466,probability,1000
+Random Forest,ror_lower,0.2325783452,0.09753600543,probability,1000
+XGBoost,a,0.3447400033,0.7865885496,log_odds,1000
+XGBoost,b,0.01462721825,0.05584496632,log_odds,1000
+XGBoost,c,0.01127378177,0.03332730383,log_odds,1000
+XGBoost,d,0.03951443359,0.2078266442,log_odds,1000
+XGBoost,ror,0.0400705263,0.1091502681,log_odds,1000
+XGBoost,prr,0.07263992727,0.1395377219,log_odds,1000
+XGBoost,ror_lower,0.4771341383,0.8889985681,log_odds,1000

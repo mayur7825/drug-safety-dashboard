@@ -1,0 +1,3 @@
+model,roc_auc,accuracy,test_rows,shap_rows,queue_rows,queue_max_abs_error,shap_max_additivity_error
+Random Forest,0.8457646058,0.76194,100000,1000,500,3.330669074e-16,1.18082627e-14
+XGBoost,0.846499947,0.76224,100000,1000,500,2.964706425e-08,2.980232239e-06

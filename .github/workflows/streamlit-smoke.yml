@@ -40,7 +40,7 @@ jobs:
           at = AppTest.from_file("app.py", default_timeout=60).run()
           assert not at.exception, list(at.exception)
           assert not at.error, list(at.error)
-          for page in ["Model Performance", "Reporting Trends", "Safety Signal Explorer", "Project Information"]:
+          for page in ["Model Performance", "Reporting Trends", "Safety Signal Explorer", "Explainable AI", "Project Information"]:
               at.sidebar.radio[0].set_value(page).run()
               assert not at.exception, (page, list(at.exception))
               assert not at.error, (page, list(at.error))

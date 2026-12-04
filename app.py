@@ -32,7 +32,7 @@ if m is None or t is None:
     st.error("Missing metrics.csv or trend.csv. Upload the original analytical results beside app.py.")
     st.stop()
 
-page = st.sidebar.radio("Project Navigation", ["Overview", "Model Performance", "Reporting Trends", "Safety Signal Explorer", "Project Information"])
+page = st.sidebar.radio("Project Navigation", ["Overview", "Model Performance", "Reporting Trends", "Safety Signal Explorer", "Explainable AI", "Project Information"])
 
 if page == "Overview":
     st.header("Project Overview")
@@ -69,6 +69,35 @@ elif page == "Reporting Trends":
     show_image("report_trend.png")
     show_image("annual_safety_flags.png")
     st.caption("The complete_year column describes quarter availability, not validated analytical completeness. Counts are not incidence rates.")
+
+elif page == "Explainable AI":
+    st.header("Explainable AI (XAI)")
+    st.caption("Verified offline TreeSHAP results from 1,000 held-out 2024 records, seed 42. No retraining.")
+    importance = read_csv("xai/feature_importance.csv")
+    examples = read_csv("xai/shap_examples.csv")
+    validation = read_csv("xai/xai_validation.csv")
+    if importance is None or examples is None or validation is None:
+        st.warning("XAI result files missing.")
+    else:
+        model = st.selectbox("Model", ["Random Forest", "XGBoost"])
+        selected = importance[importance.model == model]
+        unit = selected.shap_unit.iloc[0]
+        st.subheader("Native feature importance")
+        st.bar_chart(selected.set_index("feature")[["native_importance"]])
+        st.subheader("Global TreeSHAP importance")
+        st.caption("Mean absolute SHAP value, " + unit + ". Compare rankings within each model, not magnitudes across models.")
+        st.bar_chart(selected.set_index("feature")[["mean_abs_shap"]])
+        st.dataframe(selected.sort_values("mean_abs_shap", ascending=False), hide_index=True)
+        st.subheader("Individual prediction explanation")
+        example = st.selectbox("Held-out example by model score", ["low", "median", "high"], index=1)
+        row = examples[(examples.model == model) & (examples.example == example)]
+        st.metric("Model score for future statistical flag", f"{row.score.iloc[0]:.4f}")
+        st.write(f"Baseline: {row.base_value.iloc[0]:.5f}; output: {row.model_output.iloc[0]:.5f} ({unit})")
+        st.bar_chart(row.set_index("feature")[["shap_value"]])
+        st.dataframe(row[["feature", "feature_value", "shap_value"]], hide_index=True)
+        st.subheader("Validation")
+        st.dataframe(validation, hide_index=True)
+        st.caption("Positive SHAP raises the explained output; negative lowers it. XGBoost uses log-odds, Random Forest probability. Correlated ROR/PRR/count features can share attribution. Statistical flags are not causal or clinical risk estimates. Results apply to the original model, not a corrected historical experiment.")
 
 elif page == "Safety Signal Explorer":
     st.header("Drug safety signal explorer")
