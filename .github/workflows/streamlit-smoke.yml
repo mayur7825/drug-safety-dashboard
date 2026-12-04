@@ -1,0 +1,54 @@
+name: Streamlit dashboard smoke test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dashboard dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Exercise every dashboard page
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd
+          from streamlit.testing.v1 import AppTest
+          for filename, columns in {
+              "metrics.csv": {"model", "roc_auc"},
+              "trend.csv": {"yr", "reports"},
+              "signal_summary.csv": {"yr", "detected_flags"},
+          }.items():
+              assert columns <= set(pd.read_csv(filename).columns), filename
+          queue = Path("review_queue.csv")
+          if queue.exists():
+              q = pd.read_csv(queue)
+              assert {"drug", "reaction", "flag", "a", "ror", "ror_lower", "prr", "Random Forest", "XGBoost"} <= set(q.columns)
+              assert not q.empty
+          else:
+              print("WARNING: review_queue.csv missing; testing explorer's disabled state only.")
+          at = AppTest.from_file("app.py", default_timeout=60).run()
+          assert not at.exception, list(at.exception)
+          assert not at.error, list(at.error)
+          for page in ["Model Performance", "Reporting Trends", "Safety Signal Explorer", "Project Information"]:
+              at.sidebar.radio[0].set_value(page).run()
+              assert not at.exception, (page, list(at.exception))
+              assert not at.error, (page, list(at.error))
+              print("PASS:", page)
+          if queue.exists():
+              at.sidebar.radio[0].set_value("Safety Signal Explorer").run()
+              assert at.text_input and at.selectbox
+              at.text_input[0].set_value("no-match-smoke-test").run()
+              assert not at.exception
+          print("Smoke test finished; this does not verify the live cloud deployment.")
+          PY
