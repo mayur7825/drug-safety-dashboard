@@ -1,0 +1,53 @@
+name: Streamlit browser and responsive QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Prepare isolated QA data when original queue is absent
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd
+          if not Path("review_queue.csv").exists():
+              print("WARNING: synthetic fixture in CI only; full original review queue absent.")
+              pd.DataFrame([
+                  {"drug":"QA Alpha","reaction":"QA Reaction One","a":5,"flag":1,"ror":3.0,"prr":2.0,"ror_lower":1.2,"Random Forest":0.8,"XGBoost":0.7},
+                  {"drug":"QA Beta","reaction":"QA Reaction Two","a":10,"flag":0,"ror":1.0,"prr":1.1,"ror_lower":0.5,"Random Forest":0.2,"XGBoost":0.3},
+                  {"drug":"QA ALPHA","reaction":"QA Reaction Two","a":15,"flag":1,"ror":4.0,"prr":3.0,"ror_lower":2.2,"Random Forest":0.9,"XGBoost":0.95}
+              ]).to_csv("review_queue.csv", index=False)
+          else:
+              print("Using original repository queue.")
+          PY
+      - name: Start local dashboard
+        run: |
+          python -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8501 > streamlit-qa.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8501/_stcore/health && exit 0
+            sleep 1
+          done
+          cat streamlit-qa.log
+          exit 1
+      - name: Test navigation, charts, search and mobile viewports
+        run: python tests/browser_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-qa-evidence
+          path: |
+            qa-screenshots/
+            streamlit-qa.log
