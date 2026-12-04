@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.streamlit/secrets.toml
+*.log
+*.zip
+*.duckdb
+*.duckdb.wal
+*.parquet
+data/
+raw/
+.ipynb_checkpoints/
