@@ -1,4 +1,4 @@
-"""Browser-level QA against a local Streamlit server, not the live cloud."""
+"""Browser-level QA against local or explicitly configured live Streamlit."""
 import os
 from pathlib import Path
 import pandas as pd
@@ -17,21 +17,18 @@ OUT = Path("qa-screenshots")
 OUT.mkdir(exist_ok=True)
 q = pd.read_csv("review_queue.csv")
 def navigate(page, name, heading):
-    sidebar = page.get_by_test_id("stSidebar")
-    option = sidebar.get_by_text(name, exact=True)
-    # Playwright considers off-screen collapsed sidebar elements visible.
-    # Check viewport coordinates, then open the sidebar using the actual control.
-    bounds = option.bounding_box()
-    if not bounds or bounds["x"] + bounds["width"] <= 0 or bounds["x"] >= page.viewport_size["width"]:
-        toggle = page.locator('[data-testid="stExpandSidebarButton"]:visible, [data-testid="stSidebarCollapsedControl"] button:visible, [data-testid="collapsedControl"] button:visible, button[aria-label="Open sidebar"]:visible, button[aria-label="Expand sidebar"]:visible').first
-        toggle.click(timeout=10000)
-        page.wait_for_function("""() => { const s = document.querySelector('[data-testid="stSidebar"]'); if (!s) return false; const r = s.getBoundingClientRect(); return r.right > 100 && r.left >= -2; }""")
-    option.click(timeout=20000)
-    expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible(timeout=30000)
-    if page.viewport_size["width"] < 800:
-        close = sidebar.locator('[data-testid="stSidebarCollapseButton"] button, button[data-testid="stSidebarCollapseButton"], button[aria-label="Close sidebar"], button[aria-label="Collapse sidebar"]').first
-        if close.is_visible():
-            close.click()
+    # The main-content selectbox remains usable at narrow viewport widths.
+    nav = page.get_by_test_id("stSelectbox").first
+    combo = nav.get_by_role("combobox")
+    expect(combo).to_be_visible(timeout=30000)
+    # Avoid opening the menu if this page is already active.
+    title = page.get_by_role("heading", name=heading, exact=True)
+    if not title.is_visible():
+        combo.click()
+        option = page.get_by_role("option", name=name, exact=True)
+        expect(option).to_be_visible(timeout=10000)
+        option.click()
+    expect(title).to_be_visible(timeout=30000)
     expect(page.get_by_test_id("stException")).to_have_count(0)
 
 def chart(page, count):

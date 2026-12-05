@@ -32,7 +32,7 @@ if m is None or t is None:
     st.error("Missing metrics.csv or trend.csv. Upload the original analytical results beside app.py.")
     st.stop()
 
-page = st.sidebar.radio("Project Navigation", ["Overview", "Model Performance", "Reporting Trends", "Safety Signal Explorer", "Explainable AI", "Project Information"])
+page = st.selectbox("Project Navigation", ["Overview", "Model Performance", "Reporting Trends", "Safety Signal Explorer", "Explainable AI", "Project Information"], key="project_navigation")
 
 if page == "Overview":
     st.header("Project Overview")

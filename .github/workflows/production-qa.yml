@@ -52,8 +52,13 @@ jobs:
     steps:
       - name: Check live Streamlit endpoint without credentials
         run: |
-          curl --fail --show-error --silent --max-time 30 --retry 2 --retry-delay 5 'https://drug-safety-dashboard-hwnfpjib2eqv3v4rq32sa5.streamlit.app/_stcore/health' -o health.txt
-          cat health.txt
+          status=$(curl --show-error --silent --max-time 30 --retry 2 --retry-delay 5 -D health-headers.txt -o health.txt -w '%{http_code}' 'https://drug-safety-dashboard-hwnfpjib2eqv3v4rq32sa5.streamlit.app/_stcore/health')
+          echo "HTTP status: $status"
+          if grep -qi '^location: .*share.streamlit.io/-/auth/' health-headers.txt; then
+            echo "::error::Streamlit requires sign-in. Owner must verify access settings; authentication is not bypassed."
+            exit 1
+          fi
+          test "$status" = 200
           test "$(tr -d '[:space:]' < health.txt)" = ok
   live-browser:
     needs: [production-data, live-health]

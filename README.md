@@ -43,3 +43,7 @@ Predictions estimate future statistical flags, not confirmed adverse reactions o
 - [Streamlit deployment](https://drug-safety-dashboard-hwnfpjib2eqv3v4rq32sa5.streamlit.app/)
 
 The additional datasets, original graphs, model exports, and notebooks are separate artifacts. The dashboard link is user-provided; live functionality is not yet independently verified.
+
+## Responsive navigation and production verification
+
+Use the Project Navigation dropdown in the main content on desktop, tablet and mobile. The production workflow checks the original artifact SHA-256 manifest, CSV rows and the live Streamlit health endpoint before running live browser tests. A sign-in redirect is reported as an access blocker, not a successful deployment. Synthetic QA data is used only in the separate local browser workflow if the real review queue is absent.

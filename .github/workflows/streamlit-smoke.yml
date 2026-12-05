@@ -41,12 +41,12 @@ jobs:
           assert not at.exception, list(at.exception)
           assert not at.error, list(at.error)
           for page in ["Model Performance", "Reporting Trends", "Safety Signal Explorer", "Explainable AI", "Project Information"]:
-              at.sidebar.radio[0].set_value(page).run()
+              at.selectbox(key="project_navigation").set_value(page).run()
               assert not at.exception, (page, list(at.exception))
               assert not at.error, (page, list(at.error))
               print("PASS:", page)
           if queue.exists():
-              at.sidebar.radio[0].set_value("Safety Signal Explorer").run()
+              at.selectbox(key="project_navigation").set_value("Safety Signal Explorer").run()
               assert at.text_input and at.selectbox
               at.text_input[0].set_value("no-match-smoke-test").run()
               assert not at.exception
