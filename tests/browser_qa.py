@@ -19,10 +19,14 @@ q = pd.read_csv("review_queue.csv")
 def navigate(page, name, heading):
     sidebar = page.get_by_test_id("stSidebar")
     option = sidebar.get_by_text(name, exact=True)
-    if not option.is_visible():
-        toggle = page.locator('[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button').first
+    # Playwright considers off-screen collapsed sidebar elements visible.
+    # Check viewport coordinates, then open the sidebar using the actual control.
+    bounds = option.bounding_box()
+    if not bounds or bounds["x"] + bounds["width"] <= 0 or bounds["x"] >= page.viewport_size["width"]:
+        toggle = page.locator('[data-testid="stExpandSidebarButton"]:visible, [data-testid="stSidebarCollapsedControl"] button:visible, [data-testid="collapsedControl"] button:visible, button[aria-label="Open sidebar"]:visible, button[aria-label="Expand sidebar"]:visible').first
         toggle.click(timeout=10000)
-    option.click()
+        page.wait_for_function("""() => { const s = document.querySelector('[data-testid="stSidebar"]'); if (!s) return false; const r = s.getBoundingClientRect(); return r.right > 100 && r.left >= -2; }""")
+    option.click(timeout=20000)
     expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible(timeout=30000)
     if page.viewport_size["width"] < 800:
         close = sidebar.locator('[data-testid="stSidebarCollapseButton"] button, button[data-testid="stSidebarCollapseButton"], button[aria-label="Close sidebar"], button[aria-label="Collapse sidebar"]').first
@@ -74,4 +78,4 @@ with sync_playwright() as p:
             print(f"PASS {width}px: {name}")
         page.close()
     browser.close()
-print("Browser QA finished. These are local viewport tests, not physical device or live Cloud verification.")
+print(f"Browser QA finished for {URL}. These are emulated viewport tests, not physical device tests.")

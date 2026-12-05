@@ -1,0 +1,77 @@
+name: Production dataset and live dashboard verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'review_queue.csv'
+      - 'datasets/**'
+      - 'models/**'
+      - 'notebooks/**'
+      - 'report/**'
+      - '*.png'
+      - 'app.py'
+      - 'xai/**'
+      - 'requirements.txt'
+      - 'docs/UPLOAD_SHA256.txt'
+      - 'tests/browser_qa.py'
+      - '.github/workflows/production-qa.yml'
+permissions:
+  contents: read
+jobs:
+  production-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify every original artifact against SHA-256
+        run: sha256sum --check docs/UPLOAD_SHA256.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas
+      - name: Verify original production CSVs
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          for filename, n, years in [
+              ("datasets/training_data.csv", 120000, set(range(2012,2024))),
+              ("datasets/testing_data.csv", 100000, {2024}),
+              ("review_queue.csv", 100000, {2025}),
+          ]:
+              df = pd.read_csv(filename)
+              assert len(df) == n, filename
+              assert set(df.yr) == years, filename
+              assert not df.isna().any().any(), filename
+              assert not df.duplicated(["yr","drug","reaction"]).any(), filename
+              print("PASS:", filename, n)
+          PY
+  live-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check live Streamlit endpoint without credentials
+        run: |
+          curl --fail --show-error --silent --max-time 30 --retry 2 --retry-delay 5 'https://drug-safety-dashboard-hwnfpjib2eqv3v4rq32sa5.streamlit.app/_stcore/health' -o health.txt
+          cat health.txt
+          test "$(tr -d '[:space:]' < health.txt)" = ok
+  live-browser:
+    needs: [production-data, live-health]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify the deployed website against the original queue
+        env:
+          QA_URL: https://drug-safety-dashboard-hwnfpjib2eqv3v4rq32sa5.streamlit.app/
+        run: python tests/browser_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-browser-evidence
+          path: qa-screenshots/
